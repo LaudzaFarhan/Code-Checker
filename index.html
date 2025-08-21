@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Futuristic Python Code Checker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Fira+Code:wght@400;500&display=swap"
+      rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+      :root {
+        --bg-color: #0a0f1f;
+        --panel-bg: rgba(16, 24, 48, 0.7);
+        --border-color: rgba(67, 97, 255, 0.3);
+        --glow-color: rgba(67, 97, 255, 0.5);
+        --text-color: #d1d5db;
+        --header-color: #60a5fa;
+        --accent-color: #4361ff;
+      }
+
+      body {
+        font-family: "Rajdhani", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        background-image: radial-gradient(
+          circle at 1px 1px,
+          rgba(255, 255, 255, 0.05) 1px,
+          transparent 0
+        );
+        background-size: 20px 20px;
+      }
+
+      .font-fira-code {
+        font-family: "Fira Code", monospace;
+      }
+
+      .futuristic-panel {
+        background-color: var(--panel-bg);
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 20px var(--glow-color);
+        transition: all 0.3s ease-in-out;
+        animation: fadeIn 0.8s ease-out forwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .futuristic-textarea {
+        background-color: rgba(10, 15, 31, 0.8);
+        border-color: var(--border-color);
+        transition: all 0.3s ease;
+      }
+      .futuristic-textarea:focus {
+        box-shadow: 0 0 15px var(--glow-color);
+        border-color: var(--accent-color);
+      }
+
+      /* Custom Loader */
+      .loader {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        position: relative;
+        animation: rotate 1s linear infinite;
+      }
+      .loader::before,
+      .loader::after {
+        content: "";
+        box-sizing: border-box;
+        position: absolute;
+        inset: 0px;
+        border-radius: 50%;
+        border: 5px solid #fff;
+        animation: prixClipFix 2s linear infinite;
+      }
+      .loader::after {
+        border-color: var(--accent-color);
+        animation: prixClipFix 2s linear infinite,
+          rotate 0.5s linear infinite reverse;
+        inset: 6px;
+      }
+
+      @keyframes rotate {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes prixClipFix {
+        0% {
+          clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0);
+        }
+        25% {
+          clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0);
+        }
+        50% {
+          clip-path: polygon(
+            50% 50%,
+            0 0,
+            100% 0,
+            100% 100%,
+            100% 100%,
+            100% 100%
+          );
+        }
+        75% {
+          clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%);
+        }
+        100% {
+          clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+        }
+      }
+
+      /* Suggestion box styling */
+      #suggestionBox pre {
+        background-color: rgba(10, 15, 31, 0.9);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1rem;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+      #suggestionBox code {
+        font-family: "Fira Code", monospace;
+        color: #a7b3c5;
+      }
+      #suggestionBox p {
+        margin-bottom: 1rem;
+      }
+      #suggestionBox strong {
+        color: var(--header-color);
+      }
+    </style>
+  </head>
+  <body class="antialiased">
+    <div class="container mx-auto p-4 md:p-8">
+      <!-- Header -->
+      <header class="text-center mb-12">
+        <h1
+          class="text-4xl md:text-5xl font-bold text-header-color tracking-widest uppercase"
+          style="text-shadow: 0 0 10px var(--glow-color)">
+          AI Code Synthesizer
+        </h1>
+        <p class="text-gray-400 mt-2 text-lg">
+          Real-time Python Code Analysis & Augmentation
+        </p>
+      </header>
+
+      <!-- Main Content Grid -->
+      <main class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Left Panel: Inputs -->
+        <div class="futuristic-panel p-6 rounded-xl flex flex-col gap-6">
+          <div>
+            <label
+              for="questionInput"
+              class="block text-lg font-medium text-gray-300 mb-2"
+              >1. Problem Matrix</label
+            >
+            <textarea
+              id="questionInput"
+              rows="4"
+              class="futuristic-textarea w-full rounded-md p-3 text-sm placeholder-gray-500 focus:ring-0 focus:outline-none"
+              placeholder="e.g., Synthesize a function to compute the sum of two integers."></textarea>
+          </div>
+          <div>
+            <label
+              for="codeInput"
+              class="block text-lg font-medium text-gray-300 mb-2"
+              >2. Code Implementation</label
+            >
+            <textarea
+              id="codeInput"
+              rows="15"
+              class="futuristic-textarea w-full rounded-md p-3 text-sm font-fira-code placeholder-gray-500 focus:ring-0 focus:outline-none"
+              placeholder="def add(a, b):\n    return a + b"></textarea>
+          </div>
+        </div>
+
+        <!-- Right Panel: Output & Suggestions -->
+        <div class="futuristic-panel p-6 rounded-xl">
+          <h2
+            class="text-2xl font-semibold text-gray-200 mb-4 border-b-2 border-b-[var(--border-color)] pb-2">
+            Analysis Core
+          </h2>
+          <div id="outputContainer" class="space-y-4">
+            <!-- Status Badge -->
+            <div class="flex items-center gap-3">
+              <span id="statusTitle" class="font-medium text-lg"
+                >System Status:</span
+              >
+              <div
+                id="statusBox"
+                class="px-4 py-1 text-sm font-bold rounded-full transition-all duration-500 flex items-center gap-2">
+                <span id="statusIcon" class="w-3 h-3 rounded-full"></span>
+                <span id="statusText">Awaiting Input...</span>
+              </div>
+            </div>
+
+            <!-- Suggestions -->
+            <div
+              class="border-t border-[var(--border-color)] pt-4 min-h-[200px]">
+              <div
+                id="loaderContainer"
+                class="hidden flex-col items-center justify-center text-gray-400 gap-4 pt-10">
+                <div class="loader"></div>
+                <span>Analyzing Neural Pathways...</span>
+              </div>
+              <div
+                id="suggestionBox"
+                class="text-gray-300 text-base leading-relaxed max-w-none">
+                <p>
+                  Analysis output will be synthesized here upon code
+                  implementation.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const questionInput = document.getElementById("questionInput");
+      const codeInput = document.getElementById("codeInput");
+      const statusBox = document.getElementById("statusBox");
+      const statusIcon = document.getElementById("statusIcon");
+      const statusText = document.getElementById("statusText");
+      const suggestionBox = document.getElementById("suggestionBox");
+      const loaderContainer = document.getElementById("loaderContainer");
+
+      let debounceTimer;
+
+      // Debounce function to limit API calls
+      const debounce = (func, delay) => {
+        return function (...args) {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => {
+            func.apply(this, args);
+          }, delay);
+        };
+      };
+
+      // Function to call the Gemini API
+      const checkCode = async () => {
+        const question = questionInput.value.trim();
+        const code = codeInput.value.trim();
+
+        if (!code) {
+          updateUI("waiting");
+          return;
+        }
+        if (!question) {
+          updateUI("error", {
+            suggestion:
+              "### System Error\n\nPlease provide a problem matrix before implementing code.",
+          });
+          return;
+        }
+
+        updateUI("loading");
+
+        const prompt = `
+                Analyze the following Python code in the context of the given problem.
+
+                Problem: "${question}"
+
+                Python Code:
+                \`\`\`python
+                ${code}
+                \`\`\`
+
+                Respond with a JSON object ONLY, with the following structure. Do not include any other text or markdown formatting around the JSON.
+                {
+                  "is_correct": boolean, 
+                  "suggestion": "string" 
+                }
+
+                - "is_correct" should be true if the code correctly and efficiently solves the problem, otherwise false.
+                - "suggestion" should be a detailed, user-friendly explanation. If the code is correct, praise the user and explain why it's a good solution. If it's incorrect, gently point out the errors, explain the correct logic, and provide a corrected code snippet if applicable. Format the suggestion using markdown with code blocks for any python code.
+            `;
+
+        const payload = {
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+          },
+        };
+
+        try {
+          let response;
+          let retries = 3;
+          let delay = 1000;
+          while (retries > 0) {
+            response = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=AIzaSyDn7TTZhe9iXbKVjZz6zNuNVWWdnf6ps8U`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+              }
+            );
+
+            if (response.ok) break;
+            retries--;
+            if (retries > 0) {
+              await new Promise((resolve) => setTimeout(resolve, delay));
+              delay *= 2;
+            }
+          }
+
+          if (!response.ok)
+            throw new Error(
+              `API request failed with status ${response.status}`
+            );
+
+          const result = await response.json();
+
+          if (
+            result.candidates &&
+            result.candidates[0].content.parts.length > 0
+          ) {
+            const jsonText = result.candidates[0].content.parts[0].text;
+            const parsedJson = JSON.parse(jsonText);
+            updateUI(
+              parsedJson.is_correct ? "correct" : "incorrect",
+              parsedJson
+            );
+          } else {
+            throw new Error("Invalid response structure from API.");
+          }
+        } catch (error) {
+          console.error("Error checking code:", error);
+          updateUI("error", {
+            suggestion: `### System Malfunction\nAn error occurred while analyzing the code. Please check the console for details. \n\n**Error Log:** ${error.message}`,
+          });
+        }
+      };
+
+      // Function to update the UI based on the state
+      const updateUI = (state, data = {}) => {
+        loaderContainer.classList.add("hidden");
+        suggestionBox.classList.remove("hidden");
+        statusBox.classList.remove(
+          "bg-gray-600",
+          "bg-green-500/30",
+          "bg-yellow-500/30",
+          "bg-red-500/30",
+          "border-green-500",
+          "border-yellow-500",
+          "border-red-500",
+          "border-gray-500",
+          "text-green-300",
+          "text-yellow-300",
+          "text-red-300",
+          "text-gray-300"
+        );
+        statusIcon.classList.remove(
+          "bg-green-500",
+          "bg-yellow-500",
+          "bg-red-500",
+          "bg-gray-500",
+          "animate-pulse"
+        );
+
+        switch (state) {
+          case "waiting":
+            statusText.textContent = "Awaiting Input...";
+            statusBox.classList.add(
+              "bg-gray-600/30",
+              "border",
+              "border-gray-500",
+              "text-gray-300"
+            );
+            statusIcon.classList.add("bg-gray-500");
+            suggestionBox.innerHTML =
+              "<p>Analysis output will be synthesized here upon code implementation.</p>";
+            break;
+          case "loading":
+            loaderContainer.classList.remove("hidden");
+            suggestionBox.classList.add("hidden");
+            statusText.textContent = "Analyzing...";
+            statusBox.classList.add(
+              "bg-blue-500/30",
+              "border",
+              "border-blue-500",
+              "text-blue-300"
+            );
+            statusIcon.classList.add("bg-blue-500", "animate-pulse");
+            break;
+          case "correct":
+            statusText.textContent = "Synthesis Correct";
+            statusBox.classList.add(
+              "bg-green-500/30",
+              "border",
+              "border-green-500",
+              "text-green-300"
+            );
+            statusIcon.classList.add("bg-green-500");
+            suggestionBox.innerHTML = marked.parse(data.suggestion);
+            break;
+          case "incorrect":
+            statusText.textContent = "Augmentation Required";
+            statusBox.classList.add(
+              "bg-yellow-500/30",
+              "border",
+              "border-yellow-500",
+              "text-yellow-300"
+            );
+            statusIcon.classList.add("bg-yellow-500");
+            suggestionBox.innerHTML = marked.parse(data.suggestion);
+            break;
+          case "error":
+            statusText.textContent = "System Error";
+            statusBox.classList.add(
+              "bg-red-500/30",
+              "border",
+              "border-red-500",
+              "text-red-300"
+            );
+            statusIcon.classList.add("bg-red-500");
+            suggestionBox.innerHTML = marked.parse(data.suggestion);
+            break;
+        }
+      };
+
+      // Event listener with debouncing
+      const debouncedCheckCode = debounce(checkCode, 1500);
+      codeInput.addEventListener("input", debouncedCheckCode);
+      questionInput.addEventListener("input", debouncedCheckCode);
+
+      // Initial UI state
+      updateUI("waiting");
+    </script>
+  </body>
+</html>
